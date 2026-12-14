@@ -24,9 +24,9 @@ search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
 
-#filter the earthquakes by minimum maginitude
-min_magnitude = st.sidebar.slider("Minimum magnitude", 0.0, 10.0, 2.5)
-df = df[df["mag"] >= min_magnitude]
+low, high = float(df["cases"].min()), float(df["cases"].max())
+chosen = st.slider("case range", low, high, (low, high))
+df = df[df["cases"].between(*chosen)]
 
 # sort
 sort_column = st.selectbox("Sort by", df.columns)

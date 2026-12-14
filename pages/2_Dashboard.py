@@ -1,6 +1,4 @@
 
-#How many earthquakes have a magnitude of 5 or above?
-
 import streamlit as st
 
 from app_model.db import connect_database
@@ -40,7 +38,7 @@ c1, c2, c3 = st.columns(3)
 c1.metric("Rows", len(df))
 c2.metric(f"Average {value}", round(df[value].mean(), 2))
 c3.metric(f"Highest {value}", df[value].max())
-st.metric("earthquakes with magnitude 5 or above", len(df[df[value] >= 5]))
+
 
 # charts
 left, right = st.columns(2)
