@@ -1,4 +1,3 @@
-
 import pandas as pd
 import streamlit as st
 
@@ -9,7 +8,9 @@ from app_model.session import require_login
 st.set_page_config(page_title="Manage", layout="wide")
 require_login()
 
-st.title("Manage the data")
+st.title("Travel Package Management")
+st.write("Manage travel package information by adding, updating or deleting records.")
+st.write("Use the options below to maintain accurate and up-to-date travel information.")
 conn = connect_database()
 
 df = get_all_records(conn)
@@ -26,8 +27,21 @@ with add_tab:
     with st.form("add_form"):
         values = {}
         for column in columns:
-            if is_number[column]:
-                values[column] = st.number_input(column, value=0.0)
+            if column == "Hotel_Stars":
+                values[column] = st.number_input(column, min_value=1, max_value=5, value=3)
+
+            elif column == "Rating":
+                values[column] = st.number_input(column, min_value=0.0, max_value=5.0, value=3.0)
+
+            elif column == "Duration_Days":
+                values[column] = st.number_input(column, min_value=1, value=1)
+
+            elif column == "Reviews":
+                values[column] = st.number_input(column, min_value=0, value=0)
+
+            elif is_number[column]:
+                values[column] = st.number_input(column, min_value=0.0, value=0.0)
+
             else:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):

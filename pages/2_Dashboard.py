@@ -1,4 +1,3 @@
-
 import streamlit as st
 
 from app_model.db import connect_database
@@ -8,7 +7,9 @@ from app_model.session import require_login
 st.set_page_config(page_title="Dashboard", layout="wide")
 require_login()
 
-st.title("Dashboard")
+st.title("Travel and Tourism Analytics - Dashboard")
+st.write("Explore key travel statistics and compare destinations, package costs, ratings and availability.")
+st.write("Use the interactive charts and custom analysis options to identify trends and patterns within the dataset.")
 conn = connect_database()
 df = get_all_records(conn)
 conn.close()
@@ -16,6 +17,37 @@ conn.close()
 if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
+
+# tourism overview
+st.header("Travel and Tourism Overview")
+
+c1, c2, c3, c4 = st.columns(4)
+
+c1.metric("Total Packages", len(df))
+c2.metric("Countries", df["Country"].nunique())
+c3.metric("Average Cost (AED)", round(df["Total_Cost_AED"].mean(), 2))
+c4.metric("Average Rating", round(df["Rating"].mean(), 2))
+
+# tourism charts
+left, right = st.columns(2)
+
+left.subheader("Travel Packages by Country")
+left.bar_chart(df["Country"].value_counts())
+
+right.subheader("Average Travel Cost by Continent")
+right.bar_chart(df.groupby("Continent")["Total_Cost_AED"].mean())
+
+left, right = st.columns(2)
+
+left.subheader("Travel Types")
+left.bar_chart(df["Travel_Type"].value_counts())
+
+right.subheader("Package Availability")
+right.bar_chart(df["Availability"].value_counts())
+
+st.divider()
+
+st.header("Custom Data Analysis")
 
 # choose what to look at
 text_columns = list(df.select_dtypes(exclude="number").columns)
